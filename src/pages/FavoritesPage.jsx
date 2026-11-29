@@ -4,6 +4,7 @@ import { clearFavorites } from "@/store/slices/favoriteSlice";
 import { Bookmark } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
 export default function FavoritesPage() {
   const favroites = useSelector((state) => state.favroites.items);
@@ -30,6 +31,7 @@ export default function FavoritesPage() {
             onClick={() => {
               if (window.confirm("Clear All The Saved Bookmarks")) {
                 dispatch(clearFavorites())
+                toast.info("Saved collection cleared")
               }
               
             }}

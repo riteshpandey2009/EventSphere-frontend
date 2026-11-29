@@ -20,7 +20,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 
@@ -36,6 +36,11 @@ export default function EventDetailsPage() {
   const [event, setEvent] = useState([]);
   const [reviews, setreviews] = useState([]);
   const dispatch = useDispatch();
+  const isFavorite = useSelector((state) =>
+    state.favroites.items.some(
+      (e) => (e.id || e._id) === (event.id || event._id),
+    ),
+  );
 
   useEffect(() => {
     async function fetchEvent() {
@@ -75,7 +80,6 @@ export default function EventDetailsPage() {
     );
   }
 
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 space-y-6 pb-24">
       <div className="flex items-center justify-between">
@@ -102,11 +106,19 @@ export default function EventDetailsPage() {
 
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer bg-white border-[#DDD9CE] hover:bg-stone-50 text-stone-700"
-            onClick={(e) => handlefavorite(e, event, dispatch)}
+            onClick={(e) => handlefavorite(e, event, dispatch, isFavorite)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+              isFavorite
+                ? "bg-orange-50 border-orange-200 text-[#E65100]"
+                : "bg-white border-[#DDD9CE] hover:bg-stone-50 text-stone-700"
+            }`}
           >
-            <Bookmark className="w-4 h-4" />
-            <span>Save</span>
+            <Bookmark
+              className={`w-4 h-4 transition-colors ${
+                isFavorite ? "fill-[#E65100] text-[#E65100]" : "text-stone-600"
+              }`}
+            />
+            <span>{isFavorite ? "Saved" : "Save"}</span>
           </button>
         </div>
       </div>
