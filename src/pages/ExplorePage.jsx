@@ -6,16 +6,27 @@ import { useInView } from "react-intersection-observer";
 
 export default function ExplorePage() {
   const [events, setEvents] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isMoreLoading, setIsMoreLoading] = useState(false);
+  const [pagination , setPagination] = useState([])
 
-  async function fetchEvent() {
-    setIsLoading(true);
+  async function fetchEvent(page = 1, append = false) {
+    if (page === 1) {
+      setIsLoading(true);
+    } else {
+      setIsMoreLoading(true);
+    }
     try {
       const events = await api.get("/api/events");
-      setEvents(events);
-    } catch (error) {}
 
+      if (append) {
+        setEvents((prev) => [...prev, ...events]);
+      } else {
+        setEvents(events);
+      }
+    } catch (error) {}
     setIsLoading(false);
+    setIsMoreLoading(false);
   }
 
   useEffect(() => {
@@ -25,10 +36,18 @@ export default function ExplorePage() {
   const { ref: observerRef, inView } = useInView({
     threshold: 0.5,
   });
-  console.log(inView);
+
+  useEffect(() => {
+    if (inView && !isLoading && !isMoreLoading) {
+      let timer = setTimeout(() => {
+        fetchEvent(2, true);
+      }, 200);
+      return () => clearTimeout(timer);
+    }
+  }, [inView]);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-4 pb-20">
-      {/* Header */}
       <div className="space-y-1">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111] tracking-tight">
           Explore Curated Gatherings
@@ -39,9 +58,7 @@ export default function ExplorePage() {
         </p>
       </div>
 
-      {/* Filter and Search Bar */}
       <div className="space-y-2">
-        {/* Top Search & Primary Filters Row */}
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-3 shadow-subtle flex flex-col md:flex-row items-stretch md:items-center gap-2">
           <div className="relative flex-1">
             <span className="text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs">
@@ -114,7 +131,6 @@ export default function ExplorePage() {
           </button>
         </div>
 
-        {/* Categories horizontal pill bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
             type="button"
@@ -177,7 +193,6 @@ export default function ExplorePage() {
           </button>
         </div>
 
-        {/* Format & Pricing Pills */}
         <div className="flex items-center justify-between text-xs text-stone-500 flex-wrap gap-2 pt-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-stone-700">Format:</span>
@@ -231,7 +246,6 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      {/* Results Header with Active Filter Tags */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-500 pt-2 border-b border-[#EBE8DF] pb-3">
         <div className="flex items-center gap-2 flex-wrap">
           <span>
@@ -264,7 +278,6 @@ export default function ExplorePage() {
         </div>
       </div>
 
-      {/* Events Grid */}
       <div className="space-y-10">
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -279,9 +292,14 @@ export default function ExplorePage() {
             ))}
           </div>
         )}
-
-        {/* Bottom indicator */}
-        <div ref={observerRef} className="py-6 flex justify-center "></div>
+        {isMoreLoading ? (
+          <div className="text-center flex gap-2 items-center justify-center ">
+            <p className="loader w-3 h-3"></p>
+            <p> Unfolding more community gatherings... </p>
+          </div>
+        ) : (
+          <div ref={observerRef} className="py-6 flex justify-center "></div>
+        )}
       </div>
     </div>
   );
