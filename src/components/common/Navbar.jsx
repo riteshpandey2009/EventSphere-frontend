@@ -44,14 +44,18 @@ function Navbar() {
               <span>Explore</span>
             </Link>
 
-            <Link className="transition-all flex items-center gap-2 px-3 py-2 rounded-4xl hover:text-black hover:bg-black/3 hover:shadow-md">
+            <Link
+              className="transition-all flex items-center gap-2 px-3 py-2 rounded-4xl hover:text-black hover:bg-black/3 hover:shadow-md"
+              to="/schedule"
+            >
               <Calendar className="w-4 h-4" />
               <span>Schedule</span>
             </Link>
 
-            <Link className="transition-all flex items-center gap-2 px-3 py-2 rounded-4xl hover:text-black hover:bg-black/3 hover:shadow-md"
-            to="/favorites">
-
+            <Link
+              className="transition-all flex items-center gap-2 px-3 py-2 rounded-4xl hover:text-black hover:bg-black/3 hover:shadow-md"
+              to="/favorites"
+            >
               <Bookmark className="w-4 h-4" />
               <span>Saved</span>
               {favroites.length > 0 && (
