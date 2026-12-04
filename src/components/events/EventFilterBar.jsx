@@ -7,10 +7,27 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router";
 
 export default function EventFilterBar() {
   const dispatch = useDispatch();
+  const filters = useSelector((state) => state.filters);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  function handleFormatChange(format) {
+    dispatch(setFormat(format));
+    const params = new URLSearchParams();
+    if (format) {
+      params.set("format", format);
+    } else {
+      params.delete("format");
+    }
+    setSearchParams(params);
+  }
+
+  const activeFormat = searchParams.get("format") || filters.format;
+
   return (
     <div className="space-y-4">
       {/* Top Search & Primary Filters Row */}
@@ -208,32 +225,13 @@ export default function EventFilterBar() {
           {["", "in-person", "online", "hybrid"].map((f, i) => (
             <button
               key={i}
-              onClick={() => dispatch(setFormat(f))}
+              onClick={() => handleFormatChange(f)}
               type="button"
-              className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-stone-800 text-white border-stone-800"
+              className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${activeFormat === f ? "bg-stone-800 text-white border-stone-800" : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"}`}
             >
-              {f === "" ? "All Formats" : f}
+              {f ? f : "All Formats"}
             </button>
           ))}
-
-          <button
-            type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
-          >
-            In-Person
-          </button>
-          <button
-            type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
-          >
-            Online
-          </button>
-          <button
-            type="button"
-            className="px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
-          >
-            Hybrid
-          </button>
         </div>
 
         <div className="flex items-center gap-2">

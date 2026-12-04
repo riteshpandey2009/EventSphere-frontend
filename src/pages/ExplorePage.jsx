@@ -1,18 +1,13 @@
 import Skeleton from "@/components/common/Skeleton";
 import EventCard from "@/components/events/EventCard";
-import EventFilterBar from "@/components/events/EventFilterBr";
+import EventFilterBar from "@/components/events/EventFilterBar";
 import api from "@/lib/axios";
-import {
-  Bookmark,
-  Calendar,
-  ChevronDown,
-  MapPin,
-  RotateCcw,
-  Search,
-} from "lucide-react";
+import { setFormat } from "@/store/slices/filterSlice";
+import { Bookmark, MapPin, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useInView } from "react-intersection-observer";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router";
 
 export default function ExplorePage() {
   const [events, setEvents] = useState([]);
@@ -25,15 +20,23 @@ export default function ExplorePage() {
   });
 
   const filters = useSelector((state) => state.filters);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const dispatch = useDispatch();
+
   async function fetchEvent(page = 1, append = false) {
     if (page === 1) {
       setIsLoading(true);
     } else {
       setIsLoadingMore(true);
+    } 
+    const params = new URLSearchParams();
+    if(filters.format){
+      params.set("format",filters.format)
     }
+    params.set("page",page)
     try {
       const { data: events, pagination } = await api.get(
-        `/api/events?page=${page}&format=${filters.format}`,
+        `/api/events?page=${params.toString()}`,
       );
 
       if (append) {
@@ -46,6 +49,15 @@ export default function ExplorePage() {
     setIsLoading(false);
     setIsLoadingMore(false);
   }
+  useEffect(() => {
+    const urlFormat = searchParams.get("format");
+
+    if (urlFormat) {
+      dispatch(setFormat(urlFormat));
+    } else {
+      dispatch(setFormat(""));
+    }
+  }, [searchParams, dispatch]);
 
   useEffect(() => {
     fetchEvent();
@@ -95,7 +107,7 @@ export default function ExplorePage() {
               className="hover:text-rose-700 ml-0.5 cursor-pointer"
               aria-label="Remove city filter"
             >
-              ✕
+              <X className="w-3 h-3" />
             </button>
           </span>
 
@@ -109,7 +121,7 @@ export default function ExplorePage() {
               className="hover:text-rose-700 ml-0.5 cursor-pointer"
               aria-label="Remove category filter"
             >
-              ✕
+              <X className="w-3 h-3" />
             </button>
           </span>
         </div>
