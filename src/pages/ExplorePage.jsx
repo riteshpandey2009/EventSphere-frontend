@@ -2,9 +2,9 @@ import Skeleton from "@/components/common/Skeleton";
 import EventCard from "@/components/events/EventCard";
 import EventFilterBar from "@/components/events/EventFilterBar";
 import api from "@/lib/axios";
-import { setFormat } from "@/store/slices/filterSlice";
+import { setFormat, setIsPaid } from "@/store/slices/filterSlice";
 import { Bookmark, MapPin, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router";
@@ -22,22 +22,30 @@ export default function ExplorePage() {
   const filters = useSelector((state) => state.filters);
   const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
+  const activeRequestId = useRef(0);
 
   async function fetchEvent(page = 1, append = false) {
+    const thsRequestId = ++activeRequestId.current;
     if (page === 1) {
       setIsLoading(true);
     } else {
       setIsLoadingMore(true);
-    } 
-    const params = new URLSearchParams();
-    if(filters.format){
-      params.set("format",filters.format)
     }
-    params.set("page",page)
+    const params = new URLSearchParams();
+    params.set("page", page);
+    if (filters.format) {
+      params.set("format", filters.format);
+    }
+    if (filters.isPaid !== "") {
+      params.set("isPaid", String(filters.isPaid));
+    }
     try {
       const { data: events, pagination } = await api.get(
-        `/api/events?page=${params.toString()}`,
+        `/api/events?${params.toString()}`,
       );
+      if (thsRequestId != activeRequestId.current) {
+        return;
+      }
 
       if (append) {
         setEvents((prev) => [...prev, ...events]);
@@ -51,17 +59,24 @@ export default function ExplorePage() {
   }
   useEffect(() => {
     const urlFormat = searchParams.get("format");
+    const urlIsPaid = searchParams.get("isPaid");
 
     if (urlFormat) {
       dispatch(setFormat(urlFormat));
     } else {
       dispatch(setFormat(""));
     }
+
+    if (urlIsPaid !=="" && urlIsPaid!==null) {
+      dispatch(setIsPaid(urlIsPaid === "true" ? true : false));
+    } else {
+      dispatch(setIsPaid(""));
+    }
   }, [searchParams, dispatch]);
 
   useEffect(() => {
-    fetchEvent();
-  }, [filters.format]);
+    fetchEvent(1,false);
+  }, [filters.format,filters.isPaid]);
 
   const { ref: observerRef, inView } = useInView({
     threshold: 0.5,
@@ -72,6 +87,7 @@ export default function ExplorePage() {
       let timer = setTimeout(() => {
         fetchEvent(pagination.page + 1, true);
       }, 200);
+
       return () => clearTimeout(timer);
     }
   }, [inView]);
