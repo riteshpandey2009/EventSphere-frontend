@@ -4,15 +4,60 @@ import {
   Bookmark,
   Calendar,
   ChevronDown,
+  ChevronRight,
   MapPin,
   RotateCcw,
   Search,
 } from "lucide-react";
 import { memo, useEffect, useMemo, useState } from "react";
 
-export const EventFilterBar = memo(()=> {
+export const EventFilterBar = memo(() => {
   const { updateParams, filters } = useEventFilters();
-  const [categories, setCategories] = useState();
+  const [categories, setCategories] = useState([]);
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true);
+
+  // function searchEvent(query) {
+  //   console.log("Searching...", query);
+  // }
+
+  // function debounce(fn, delay) {
+  //   let timer;
+  //   return function abc(...args) {
+  //     //rest
+  //     clearTimeout(timer);
+  //     timer = setTimeout(() => {
+  //       fn(...args); //spread
+  //     }, delay);
+  //   };
+  // }
+  // const debouncedSearch = debounce(searchEvent, 350);
+  // debouncedSearch("r");
+  // debouncedSearch("re");
+  // debouncedSearch("rea");
+  // debouncedSearch("reac");
+  // debouncedSearch("react");
+
+  // searchQuery("re")
+  // searchQuery("rea")
+  // searchQuery("reac")
+  // searchQuery("react")
+
+  //flag based approach
+
+  function throttle(fn , delay){
+    let shouldWait = false;
+
+    return function (...args){
+
+      if(shouldWait) return;
+      fn(...args);
+      shouldWait = true;
+
+      setTimeout(()=>{
+        shouldWait = false;
+      },delay)
+    }
+  }
 
   function handleFormatChange(format) {
     updateParams({ format });
@@ -23,23 +68,28 @@ export const EventFilterBar = memo(()=> {
   }
 
   async function fetchCategories() {
+    setIsCategoriesLoading(true);
     try {
       let { data } = await api.get("/api/categories");
       setCategories(data);
     } catch (error) {}
+    setIsCategoriesLoading(false);
   }
 
   useEffect(() => {
     fetchCategories();
   }, []);
+
   const activeFormat = filters.format;
+  const activeCategory = filters.category;
 
   const totalCategoryEvent = useMemo(() => {
-    categories?.reduce((acc, currVal) => {
+    return categories?.reduce((acc, currVal) => {
       acc += currVal.eventCount;
       return acc;
     }, 0);
   }, [categories]);
+
   return (
     <div className="space-y-4">
       {/* Top Search & Primary Filters Row */}
@@ -151,7 +201,9 @@ export const EventFilterBar = memo(()=> {
             <span className="text-[10px] opacity-75 font-mono">
               (14 events)
             </span>
-            <span>→</span>
+            <span>
+              <ChevronRight className="w-3 h-3" />
+            </span>
           </button>
         </div>
       </div>
@@ -161,28 +213,58 @@ export const EventFilterBar = memo(()=> {
         {/* All Disciplines Pill */}
         <button
           type="button"
-          onClick={() => updateParams({ categories: "" })}
-          className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-[#1a1a1a] text-white shadow-sm"
+          onClick={() => updateParams({ category: "" })}
+          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
+            activeCategory === ""
+              ? "bg-stone-800 text-white border-stone-800"
+              : " bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+          }`}
         >
           <span>All Categories</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/20 text-white">
-            {totalCategoryEvent}
-          </span>
-        </button>
-
-        {categories?.map((cat) => (
-          <button
-            type="button"
-            key={cat._id || cat.id}
-            onClick={() => updateParams({ categories: cat.name })}
-            className="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
-          >
-            <span>{cat.name}</span>
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500">
-              {cat.eventCount || 0}
+          {!isCategoriesLoading && (
+            <span
+              className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold 
+                ${
+                  activeCategory === ""
+                    ? "bg-white/20 text-white"
+                    : "bg-stone-100 text-stone-500"
+                }`}
+            >
+              {totalCategoryEvent}
             </span>
-          </button>
-        ))}
+          )}
+        </button>
+        {isCategoriesLoading
+          ? [...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="h-8 w-24 rounded-full bg-stone-200 animate-pulse shrink-0"
+              />
+            ))
+          : categories?.map((cat) => (
+              <button
+                type="button"
+                key={cat._id || cat.id}
+                onClick={() => updateParams({ category: cat.name })}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${
+                  activeCategory === cat.name
+                    ? "bg-stone-800 text-white border-stone-800"
+                    : " bg-white hover:bg-stone-100 text-stone-600 border border-[#E2DFD4]"
+                }`}
+              >
+                <span>{cat.name}</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold 
+                ${
+                  activeCategory === cat.name
+                    ? "bg-white/20 text-white"
+                    : "bg-stone-100 text-stone-500"
+                }`}
+                >
+                  {cat.eventCount || 0}
+                </span>
+              </button>
+            ))}
       </div>
 
       {/* Format & Pricing Pills */}
@@ -240,5 +322,4 @@ export const EventFilterBar = memo(()=> {
       </div>
     </div>
   );
-}
-) 
+});

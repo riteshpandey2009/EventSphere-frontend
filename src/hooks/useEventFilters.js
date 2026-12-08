@@ -10,6 +10,7 @@ export function useEventFilters() {
         return {
             format: searchParams.get("format") || "",
             isPaid: isPaidParam === "true" ? true : isPaidParam === "false" ? false : "",
+            category: searchParams.get("category") || ""
         }
     }, [searchParams])
 
@@ -25,13 +26,16 @@ export function useEventFilters() {
         });
     }
     function apiQueryString() {
-        const params = new URLSearchParams();
-        if (filters.format) {
-            params.set("format", filters.format);
-        }
-        if (filters.isPaid !== "") {
-            params.set("isPaid", String(filters.isPaid));
-        }
+        const params = new URLSearchParams(searchParams);
+        // if (filters.format) {
+        //     params.set("format", filters.format);
+        // }
+        // if (filters.isPaid !== "") {
+        //     params.set("isPaid", String(filters.isPaid));
+        // }
+        // if (filters.category) {
+        //     params.set("category", String(filters.category));
+        // }
         return params.toString();
     }
 
