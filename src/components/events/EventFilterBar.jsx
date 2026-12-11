@@ -54,6 +54,10 @@ export const EventFilterBar = memo(() => {
     updateParams({ search: "" });
   }
 
+  function handleChangeCity(city) {
+    updateParams({ city: city==="All"?"":city });
+  }
+
   async function fetchCategories() {
     setIsCategoriesLoading(true);
     try {
@@ -126,6 +130,8 @@ export const EventFilterBar = memo(() => {
             <MapPin className="w-3 h-3" />
           </span>
           <select
+          value={filters.city}
+            onChange={(e) => handleChangeCity(e.target.value)}
             name="city"
             className="w-full pl-8 pr-7 py-2 text-xs font-medium rounded-xl bg-[#FAF9F5] border border-[#DDD9CE] focus:border-[#E65100] outline-none text-stone-800 appearance-none cursor-pointer"
           >
@@ -134,6 +140,12 @@ export const EventFilterBar = memo(() => {
                 {city === "All" ? "All Locations" : city}
               </option>
             ))}
+
+            {
+              !CITIES.includes(filters.city)&& <option value={filters.city}>
+                {filters.city}
+              </option>
+            }
           </select>
           <span className="text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs">
             <ChevronDown className="w-4 h-4" />

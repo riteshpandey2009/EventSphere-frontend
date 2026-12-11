@@ -29,12 +29,10 @@ export default function ExplorePage() {
     }
 
     // let str =`${apiQueryString()}&page=${page}`
-    let str = [`${apiQueryString()}`,`page=${page}`].filter(Boolean).join("&");
+    let str = [`${apiQueryString()}`, `page=${page}`].filter(Boolean).join("&");
 
     try {
-      const { data: events, pagination } = await api.get(
-        `/api/events?${str}`,
-      );
+      const { data: events, pagination } = await api.get(`/api/events?${str}`);
       if (thsRequestId != activeRequestId.current) {
         return;
       }
@@ -92,7 +90,7 @@ export default function ExplorePage() {
             <span>
               <MapPin className="w-3 h-3" />
             </span>
-            <span>City: Bengaluru</span>
+            <span>City: {filters.city}</span>
             <button
               type="button"
               className="hover:text-rose-700 ml-0.5 cursor-pointer"
